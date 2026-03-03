@@ -49,11 +49,12 @@ func (r *Repository) Lookup(ctx context.Context, cep string) (domain.Address, er
 	}
 
 	var payload dto.ViaCEPResponse
+
 	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
 		return domain.Address{}, cerror.ErrExternal
 	}
 
-	if payload.Erro {
+	if payload.Erro == "true" {
 		return domain.Address{}, cerror.ErrNotFound
 	}
 

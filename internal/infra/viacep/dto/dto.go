@@ -6,5 +6,5 @@ type ViaCEPResponse struct {
 	Bairro     string `json:"bairro"`
 	Localidade string `json:"localidade"`
 	UF         string `json:"uf"`
-	Erro       bool   `json:"erro"`
+	Erro       string `json:"erro"`
 }
