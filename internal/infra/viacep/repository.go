@@ -42,7 +42,10 @@ func (r *Repository) Lookup(ctx context.Context, cep string) (domain.Address, er
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return domain.Address{}, cerror.ErrExternal
+		return domain.Address{}, fmt.Errorf(
+			"via cep api error: status=%d",
+			resp.StatusCode,
+		)
 	}
 
 	var payload dto.ViaCEPResponse

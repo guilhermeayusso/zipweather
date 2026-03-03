@@ -50,12 +50,29 @@ func (h *CEPHandler) GetByCEP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *CEPHandler) writeError(w http.ResponseWriter, err error) {
+	w.Header().Set("Content-Type", "application/json")
+
+	var status int
+	var message string
+
 	switch {
 	case errors.Is(err, cerror.ErrInvalidCEP):
-		http.Error(w, `{"error":"invalid_cep"}`, http.StatusBadRequest)
+		status = http.StatusBadRequest
+		message = "invalid_cep"
+
 	case errors.Is(err, cerror.ErrNotFound):
-		http.Error(w, `{"error":"cep_not_found"}`, http.StatusNotFound)
+		status = http.StatusNotFound
+		message = "cep_not_found"
+
 	default:
-		http.Error(w, `{"error":"internal_error"}`, http.StatusInternalServerError)
+		status = http.StatusInternalServerError
+		message = err.Error()
 	}
+
+	w.WriteHeader(status)
+
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"error":   http.StatusText(status),
+		"message": message,
+	})
 }
